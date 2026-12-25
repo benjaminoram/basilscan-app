@@ -1,7 +1,14 @@
 // Basil Scan service worker: network first, so a new build is picked up on the next visit; the copy kept here serves when there is no network.
-const VERSION = 'basilscan-s003',
+const VERSION = 'basilscan-s004',
   FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
-self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('install', event =>
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
+  )
+);
 self.addEventListener('activate', event =>
   event.waitUntil(
     (async () => {
@@ -22,7 +29,11 @@ self.addEventListener('fetch', event => {
         if (answer.ok && answer.type === 'basic') cache.put(request, answer.clone()).catch(() => {});
         return answer;
       } catch {
-        return (await cache.match(request, {ignoreSearch: true})) || (request.mode === 'navigate' && (await cache.match('./index.html'))) || Response.error();
+        return (
+          (await cache.match(request, {ignoreSearch: true})) ||
+          (request.mode === 'navigate' && (await cache.match('./index.html'))) ||
+          Response.error()
+        );
       }
     })()
   );
